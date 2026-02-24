@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medieval Dream Calendar</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Medieval Dream Calendar</h1>
+            <div class="header-actions">
+                <div class="search-wrapper" id="searchWrapper">
+                    <span class="material-icons search-icon">search</span>
+                    <input type="text" id="questSearch" class="search-input" placeholder="Search quests…" autocomplete="off">
+                    <button class="search-clear" id="searchClear" style="display:none;">
+                        <span class="material-icons" style="font-size:1rem;">close</span>
+                    </button>
+                    <div class="search-dropdown" id="searchDropdown" style="display:none;"></div>
+                </div>
+                <button class="btn" id="addQuestBtn">Add Quest</button>
+                <button class="btn" id="themeToggle">
+                    <span class="material-icons" style="vertical-align:middle;font-size:1.2rem;" id="themeIcon">light_mode</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="mini-calendar">
+                    <div class="calendar-nav">
+                        <button class="icon-btn" id="miniPrevMonth">
+                            <span class="material-icons">chevron_left</span>
+                        </button>
+                        <h3 id="miniCalendarMonth">October 2024</h3>
+                        <button class="icon-btn" id="miniNextMonth">
+                            <span class="material-icons">chevron_right</span>
+                        </button>
+                    </div>
+                    <div class="mini-calendar-grid" id="miniCalendarGrid"></div>
+                </div>
+
+                <div class="upcoming-quests">
+                    <h3>Upcoming Quests</h3>
+                    <div id="upcomingQuestsList"></div>
+                </div>
+            </aside>
+
+            <!-- Main Calendar -->
+            <main class="calendar-main">
+                <div class="calendar-header">
+                    <h2 id="mainCalendarMonth">October 2024</h2>
+                    <div>
+                        <button class="icon-btn" id="mainPrevMonth">
+                            <span class="material-icons" style="font-size:2rem;">chevron_left</span>
+                        </button>
+                        <button class="icon-btn" id="mainNextMonth">
+                            <span class="material-icons" style="font-size:2rem;">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="calendar-subtitle">A month of enchanted endeavors</div>
+
+                <div class="weekday-headers">
+                    <div class="weekday-header">Sun</div>
+                    <div class="weekday-header">Mon</div>
+                    <div class="weekday-header">Tue</div>
+                    <div class="weekday-header">Wed</div>
+                    <div class="weekday-header">Thu</div>
+                    <div class="weekday-header">Fri</div>
+                    <div class="weekday-header">Sat</div>
+                </div>
+
+                <!-- Loading overlay -->
+                <div id="calendarLoader" style="
+                    display:flex; align-items:center; justify-content:center;
+                    padding:60px; font-style:italic; opacity:0.7;
+                    grid-column: 1 / -1;">
+                    ⏳ Consulting the royal archives…
+                </div>
+
+                <div class="calendar-grid" id="mainCalendarGrid"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Quest Modal -->
+    <div class="modal" id="questModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Proclaim New Quest</h2>
+            </div>
+            <form id="questForm">
+                <div class="form-group">
+                    <label>Quest Title</label>
+                    <input type="text" class="form-control" id="questTitle" required placeholder="e.g. Slay the Dragon">
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" id="questDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select class="form-control" id="questType">
+                        <option value="combat">Combat</option>
+                        <option value="social">Social</option>
+                        <option value="adventure">Adventure</option>
+                        <option value="magic">Magic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Time</label>
+                    <input type="time" class="form-control" id="questTime" value="12:00">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" id="deleteQuestBtn" style="display:none;">Delete</button>
+                    <button type="button" class="btn" id="closeModal">Cancel</button>
+                    <button type="submit" class="btn" id="saveQuestBtn" style="background:var(--gold);color:var(--bg-gradient-start);">Proclaim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Day View Modal -->
+    <div class="modal" id="dayModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="dayModalDate">October 15, 2024</h2>
+            </div>
+            <div id="dayModalList" class="day-quest-list"></div>
+            <div class="modal-actions">
+                <button class="btn" id="closeDayModal">Close</button>
+                <button class="btn" id="addQuestFromDayBtn" style="background:var(--gold);color:var(--bg-gradient-start);">Add Quest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <button class="chat-toggle" id="chatToggle">
+        <span class="material-icons" style="font-size:30px;">chat</span>
+    </button>
+
+    <div class="chat-container" id="chatContainer">
+        <div class="chat-header">
+            <span class="material-icons">smart_toy</span>
+            Royal Scribe Assistant
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message assistant">
+                Greetings, noble one! I am your Royal Scribe, ready to assist with your schedule. You may ask me to:
+                <br><br>
+                • Create a timetable for your day<br>
+                • Add specific quests to your calendar<br>
+                • View your upcoming schedule<br>
+                • Plan events for any date<br>
+                <br>
+                Simply tell me what you need!
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <textarea class="chat-input" id="chatInput"
+                placeholder="Ask me to create a schedule..." rows="1"></textarea>
+            <button class="chat-send" id="chatSend">Send</button>
+        </div>
+    </div>
+
+    <!-- Scripts: state → utils → render → modals → chatbot → init -->
+    <script src="js/state.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/modals.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script>
+        // ── Boot: load quests from MySQL then render ──
+        (async () => {
+            await loadQuestsFromDB();
+            document.getElementById('calendarLoader').style.display = 'none';
+            render();
+        })();
+    </script>
+</body>
+</html>
